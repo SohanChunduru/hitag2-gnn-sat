@@ -1,0 +1,7 @@
+heuristic,mean_decisions,median_decisions,median_ratio_vs_plain,frac_instances_fewer_decisions,n_unsolved
+plain,20246.8,18363.0,1.0,0.0,0
+uniform,20539.1,18363.0,1.0,0.0,0
+random,44822.6,25937.0,2.3176020492310645,0.1,0
+degree,8309.8,6721.5,0.5675030815284381,1.0,0
+inv_degree,15508.1,14945.0,0.9090156717731994,0.6,0
+long_clause_degree,9520.7,6953.5,0.6684133233850738,1.0,0

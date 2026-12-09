@@ -1,0 +1,46 @@
+method: grpo
+model_name: crypto22_med
+model_dir: runs/crypto22_med
+from_checkpoint: null
+val_interval: 5
+ckpt_interval: null
+training:
+  iterations: 200
+  cnf_per_iter: 20
+  steps_per_iter: 5
+  clip_ratio: 0.2
+  beta: 1.0
+  kl_penalty: 0.1
+  target_stat: decisions
+  num_samples: 16
+  use_amp: false
+dataset:
+  train_path: data/training/crypto_med/*.cnf
+  val_path: data/validation/crypto_med/*.cnf
+solver:
+  solver: glucose
+  num_workers: 8
+  params:
+    cpu-lim: 60
+    rnd-freq: 0.0
+    K: 0.1
+model:
+  channels: 64
+  num_layers: 4
+  aggr:
+  - mean
+  feature_encoder: mlp
+  dropout: 0.0
+scale_sigma: 0.1
+loader:
+  batch_size: 10
+  num_workers: 0
+optim:
+  lr: 0.0003
+  weight_decay: 0.0
+wandb:
+  project: RLAF
+  name: crypto22_med
+work_dir: /Users/sohanchunduru/Documents/GitHub/CryptographyGNN
+data_dir: data
+seed: 0
