@@ -53,11 +53,12 @@ def make_params(name, clauses, rng):
 
 
 def run_one(args):
-    path, name, cpu_lim = args
+    path, name, cpu_lim, K, rnd_freq = args
     clauses = CNF(from_file=path).clauses
     rng = np.random.default_rng(0)
     params = make_params(name, clauses, rng)
-    stats = solve_cnf(clauses, var_params=params, seed=1, solver="glucose", **{"cpu-lim": cpu_lim})
+    stats = solve_cnf(clauses, var_params=params, seed=1, solver="glucose",
+                       **{"cpu-lim": cpu_lim, "K": K, "rnd-freq": rnd_freq})
     return {
         "file": os.path.basename(path),
         "heuristic": name,
@@ -74,6 +75,8 @@ def main():
     ap.add_argument("--n", type=int, default=None)
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--cpu_lim", type=int, default=120)
+    ap.add_argument("--K", type=float, default=0.1)
+    ap.add_argument("--rnd_freq", type=float, default=0.0)
     ap.add_argument("--out", default="results/guidance_heuristics_crypto20.csv")
     ap.add_argument("--heuristics", default=",".join(HEURISTICS),
                     help="comma-separated subset; must include plain, e.g. plain,degree,long_clause_degree")
@@ -82,7 +85,7 @@ def main():
     assert "plain" in hs, "include plain"
 
     files = sorted(glob.glob(a.glob))[: a.n]
-    jobs = [(f, h, a.cpu_lim) for f in files for h in hs]
+    jobs = [(f, h, a.cpu_lim, a.K, a.rnd_freq) for f in files for h in hs]
     print(f"{len(files)} instances x {len(hs)} heuristics = {len(jobs)} runs")
     with ProcessPoolExecutor(a.workers) as ex:
         rows = list(ex.map(run_one, jobs, chunksize=1))

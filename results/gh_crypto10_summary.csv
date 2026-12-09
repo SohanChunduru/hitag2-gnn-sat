@@ -1,0 +1,3 @@
+heuristic,mean_decisions,median_decisions,median_ratio_vs_plain,median_cpu_ratio_vs_plain,frac_instances_fewer_decisions,n_unsolved
+plain,7365090.625,2330258.0,1.0,1.0,0.0,0
+degree,1794072.5,1882586.0,0.7309621929793895,0.8408648435673749,0.875,0

@@ -44,10 +44,14 @@ def sample_var_params(
 
     data_list_all = []
     for i, data in enumerate(loader):
+        use_cuda_timing = add_timing and torch.cuda.is_available()
         if add_timing:
-            start = torch.cuda.Event(enable_timing=True)
-            end = torch.cuda.Event(enable_timing=True)
-            start.record()
+            if use_cuda_timing:
+                start = torch.cuda.Event(enable_timing=True)
+                end = torch.cuda.Event(enable_timing=True)
+                start.record()
+            else:
+                t0 = time.perf_counter()
 
         data.to(device)
         lit_batch = data["lit"].batch
@@ -61,9 +65,12 @@ def sample_var_params(
             var_params = policy.sample(y_var=y_var, num_samples=num_samples, scale_sigma=scale_sigma)
 
         if add_timing:
-            end.record()
-            torch.cuda.synchronize()
-            gpu_time = start.elapsed_time(end) / 1.0e3
+            if use_cuda_timing:
+                end.record()
+                torch.cuda.synchronize()
+                gpu_time = start.elapsed_time(end) / 1.0e3
+            else:
+                gpu_time = time.perf_counter() - t0
 
         log_prob = policy.log_prob(y_var, var_params, var_batch, scale_sigma=scale_sigma)
 
@@ -120,10 +127,14 @@ def var_params_from_target_prediction(
 
     data_list_all = []
     for i, data in enumerate(loader):
+        use_cuda_timing = add_timing and torch.cuda.is_available()
         if add_timing:
-            start = torch.cuda.Event(enable_timing=True)
-            end = torch.cuda.Event(enable_timing=True)
-            start.record()
+            if use_cuda_timing:
+                start = torch.cuda.Event(enable_timing=True)
+                end = torch.cuda.Event(enable_timing=True)
+                start.record()
+            else:
+                t0 = time.perf_counter()
 
         data.to(device)
         lit_batch = data["lit"].batch
@@ -144,9 +155,12 @@ def var_params_from_target_prediction(
         var_params = torch.stack([phase, weight], dim=1).unsqueeze(0)
 
         if add_timing:
-            end.record()
-            torch.cuda.synchronize()
-            gpu_time = start.elapsed_time(end) / 1.0e3
+            if use_cuda_timing:
+                end.record()
+                torch.cuda.synchronize()
+                gpu_time = start.elapsed_time(end) / 1.0e3
+            else:
+                gpu_time = time.perf_counter() - t0
 
         data.to("cpu")
         data_list = data.to_data_list()
